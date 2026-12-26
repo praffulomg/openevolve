@@ -2421,6 +2421,10 @@ class ProgramDatabase:
             )
             return
 
+        metadata = {**migrant.metadata, "island": target_island, "migrant": True}
+        # A worker's novelty pre-check only compared the program with its own island, so
+        # add() still has to check the copy against this one (and store its embedding).
+        metadata.pop("_novelty_prechecked", None)
         migrant_copy = Program(
             id=str(uuid.uuid4()),
             code=migrant.code,
@@ -2429,7 +2433,7 @@ class ProgramDatabase:
             parent_id=migrant.id,
             generation=migrant.generation,
             metrics=migrant.metrics.copy(),
-            metadata={**migrant.metadata, "island": target_island, "migrant": True},
+            metadata=metadata,
         )
         if self.add(migrant_copy, target_island=target_island) is not None:
             logger.info("Program %s migrated to island %d", migrant_copy.id[:8], target_island)
