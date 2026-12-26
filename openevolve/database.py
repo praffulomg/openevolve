@@ -2971,6 +2971,9 @@ class ProgramDatabase:
         size_threshold = getattr(self.config, "artifact_size_threshold", 32 * 1024)  # 32KB default
 
         for key, value in artifacts.items():
+            # Evaluators also return numpy payloads (residuals, per-case scores), which
+            # json.dumps() below rejects. Convert them as to_dict() does for metrics.
+            value = _copy_field_value(value)
             size = self._get_artifact_size(value)
             if size <= size_threshold:
                 small_artifacts[key] = value
